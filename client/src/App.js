@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import './App.css';
+import ExportarExcel from './ExportarExcel';
+import CambiarTema from './CambiarTema';
 function App() {
   const [nombre, setNombre] = useState("");
   const [edad, setEdad] = useState(0);
@@ -123,6 +125,7 @@ function App() {
 
   return (
     <div className="App">
+      <CambiarTema/>
       <div className="datos">
         <label>Nombre: <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
         <label>Edad: <input type="number" value={edad} onChange={(e) => setEdad(Number(e.target.value))} /></label>
@@ -135,8 +138,12 @@ function App() {
         </button>
         {editar && <button onClick={limpiarCampos} style={{backgroundColor: 'gray', marginLeft: '10px'}}>Cancelar</button>}
       </div>
+      
 
       <div className="tabla-container">
+        
+        <ExportarExcel registros={registros} />
+
         <table className="tabla-registros">
           <thead>
             <tr>
