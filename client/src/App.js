@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import './App.css';
 import ExportarExcel from './ExportarExcel';
 import CambiarTema from './CambiarTema';
+
+const REGISTROS_POR_PAGINA = 5;
+
 function App() {
   const [nombre, setNombre] = useState("");
   const [edad, setEdad] = useState(0);
@@ -10,8 +13,64 @@ function App() {
   const [anios, setAnios] = useState(0);
 
   const [registros, setRegistros] = useState([]);
+  const [pagina, setPagina] = useState(1);
+  const [ordenamiento, setOrdenamiento] = useState({ campo: null, direccion: 'asc' });
   const [editar, setEditar] = useState(false); // Bandera para saber si estamos editando
   const [idEditar, setIdEditar] = useState(null); // Guardamos el ID real del empleado a editar
+
+  const registrosOrdenados = ordenamiento.campo
+    ? [...registros].sort((a, b) => {
+      const comparacion = ['edad', 'anios'].includes(ordenamiento.campo)
+        ? Number(a[ordenamiento.campo]) - Number(b[ordenamiento.campo])
+        : String(a[ordenamiento.campo] ?? '').localeCompare(
+          String(b[ordenamiento.campo] ?? ''),
+          'es',
+          { sensitivity: 'base', numeric: true }
+        );
+      return ordenamiento.direccion === 'asc' ? comparacion : -comparacion;
+    })
+    : registros;
+
+  const totalPaginas = Math.ceil(registros.length / REGISTROS_POR_PAGINA);
+  const paginaActual = Math.min(pagina, Math.max(totalPaginas, 1));
+  const registrosPagina = registrosOrdenados.slice(
+    (paginaActual - 1) * REGISTROS_POR_PAGINA,
+    paginaActual * REGISTROS_POR_PAGINA
+  );
+
+  const ordenarPor = (campo) => {
+    const mismaColumna = ordenamiento.campo === campo;
+    const direccion = mismaColumna
+      ? (ordenamiento.direccion === 'asc' ? 'desc' : 'asc')
+      : (['edad', 'anios'].includes(campo) ? 'desc' : 'asc');
+
+    setOrdenamiento({ campo, direccion });
+    setPagina(1);
+  };
+
+  const encabezadoOrdenable = (campo, etiqueta) => {
+    const activo = ordenamiento.campo === campo;
+    const flecha = activo
+      ? (ordenamiento.direccion === 'asc' ? '↑' : '↓')
+      : '↕';
+
+    return (
+      <th
+        key={campo}
+        aria-sort={activo ? (ordenamiento.direccion === 'asc' ? 'ascending' : 'descending') : 'none'}
+      >
+        <button
+          type="button"
+          className="ordenar-header"
+          onClick={() => ordenarPor(campo)}
+          aria-label={`Ordenar por ${etiqueta}`}
+        >
+          {etiqueta}
+          <span aria-hidden="true">{flecha}</span>
+        </button>
+      </th>
+    );
+  };
 
   // CARGAR EMPLEADOS AL INICIO
   useEffect(() => {
@@ -71,6 +130,7 @@ function App() {
         if (response.ok) {
           alert('Empleado registrado correctamente');
           limpiarCampos();
+          setPagina(1);
           obtenerEmpleados(); // Recargamos la lista para ver el nuevo ID
         } else {
           alert('Error al guardar');
@@ -83,7 +143,7 @@ function App() {
 
   // FUNCION ELIMINAR
   const eliminarRegistro = async (id) => {
-    if(!window.confirm("¿Estás seguro de eliminar este empleado?")) return;
+    if (!window.confirm("¿Estás seguro de eliminar este empleado?")) return;
 
     try {
       const response = await fetch(`http://localhost:3001/empleados/${id}`, {
@@ -105,7 +165,7 @@ function App() {
   const cargarDatosEdicion = (val) => {
     setEditar(true);
     setIdEditar(val.id); // Guardamos el ID real de la BD
-    
+
     setNombre(val.nombre);
     setEdad(val.edad);
     setPais(val.pais);
@@ -125,39 +185,46 @@ function App() {
 
   return (
     <div className="App">
-      <CambiarTema/>
+      <CambiarTema />
+
       <div className="datos">
-        <label>Nombre: <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
-        <label>Edad: <input type="number" value={edad} onChange={(e) => setEdad(Number(e.target.value))} /></label>
-        <label>País: <input type="text" value={pais} onChange={(e) => setPais(e.target.value)} /></label>
-        <label>Cargo: <input type="text" value={cargo} onChange={(e) => setCargo(e.target.value)} /></label>
-        <label>Años de Experiencia: <input type="number" value={anios} onChange={(e) => setAnios(Number(e.target.value))} /></label>
-        
+        <label className="labelHead">Nombre: <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
+        <label className="labelHead">Edad: <input type="number" value={edad} onChange={(e) => setEdad(Number(e.target.value))} /></label>
+        <label className="labelHead">País: <input type="text" value={pais} onChange={(e) => setPais(e.target.value)} /></label>
+        <label className="labelHead">Cargo: <input type="text" value={cargo} onChange={(e) => setCargo(e.target.value)} /></label>
+        <label className="labelHead">Años de Experiencia: <input type="number" value={anios} onChange={(e) => setAnios(Number(e.target.value))} /></label>
+
         <button onClick={gestionarDatos}>
           {editar ? 'Actualizar' : 'Registrar'}
         </button>
-        {editar && <button onClick={limpiarCampos} style={{backgroundColor: 'gray', marginLeft: '10px'}}>Cancelar</button>}
+        {editar && (
+          <button
+            type="button"
+            onClick={limpiarCampos}
+            style={{ backgroundColor: 'gray', marginLeft: '10px' }}
+          >
+            Cancelar
+          </button>
+        )}
       </div>
-      
 
       <div className="tabla-container">
-        
         <ExportarExcel registros={registros} />
 
         <table className="tabla-registros">
           <thead>
             <tr>
-              <th>Nombre</th>
-              <th>Edad</th>
-              <th>País</th>
-              <th>Cargo</th>
-              <th>Años Experiencia</th>
+              {encabezadoOrdenable('nombre', 'Nombre')}
+              {encabezadoOrdenable('edad', 'Edad')}
+              {encabezadoOrdenable('pais', 'País')}
+              {encabezadoOrdenable('cargo', 'Cargo')}
+              {encabezadoOrdenable('anios', 'Años Experiencia')}
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {registros.map((val) => (
-              <tr key={val.id}> {/* IMPORTANTE: Usar val.id como key */}
+            {registrosPagina.map((val) => (
+              <tr key={val.id}>
                 <td>{val.nombre}</td>
                 <td>{val.edad}</td>
                 <td>{val.pais}</td>
@@ -171,6 +238,28 @@ function App() {
             ))}
           </tbody>
         </table>
+
+        {totalPaginas > 1 && (
+          <div className="paginacion" aria-label="Paginación de trabajadores">
+            <button
+            className="cambiopagina"
+              type="button"
+              onClick={() => setPagina(paginaActual - 1)}
+              disabled={paginaActual === 1}
+            >
+              Anterior
+            </button>
+            <span className="enumeracion" aria-live="polite">Página {paginaActual} de {totalPaginas}</span>
+            <button
+            className="cambiopagina"
+              type="button"
+              onClick={() => setPagina(paginaActual + 1)}
+              disabled={paginaActual === totalPaginas}
+            >
+              Siguiente
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

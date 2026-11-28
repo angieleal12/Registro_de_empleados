@@ -303,3 +303,66 @@ button[style*="background-color: gray"] {
   box-shadow: 0 0 15px rgba(0, 245, 212, 0.35);
   transform: rotate(15deg) scale(1.05);
 }
+
+.cambiopagina{
+  background-color: var(--primary-violet);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 3px 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.paginacion{
+  Padding: 5px 9px;
+}
+
+.enumeracion{
+  margin: 0 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.ordenar-header {
+  background: transparent;
+  border: 1px solid rgba(0, 255, 224, 0.25);
+  border-radius: 6px;
+  color: #00ffe0;
+  padding: 6px 10px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.ordenar-header:hover {
+  background: rgba(0, 255, 224, 0.12);
+  border-color: #00ffe0;
+}
+
+.ordenar-header:active {
+  transform: scale(0.97);
+}
+
+.ordenar-header:focus-visible {
+  outline: 2px solid #00ffe0;
+  outline-offset: 2px;
+}
+
+/* Resaltar cuando la columna está activamente ordenada */
+th[aria-sort="ascending"] .ordenar-header,
+th[aria-sort="descending"] .ordenar-header {
+  background: rgba(0, 255, 224, 0.2);
+  border-color: #00ffe0;
+  color: #ffffff;
+}
