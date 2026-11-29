@@ -366,3 +366,104 @@ th[aria-sort="descending"] .ordenar-header {
   border-color: #00ffe0;
   color: #ffffff;
 }
+
+.titulo-sistema {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  background: linear-gradient(90deg, var(--text-main), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-tema {
+  background-color: var(--card-bg);
+  color: var(--accent-cyan);
+  border: 1px solid var(--border-glow);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--card-shadow);
+  transition: all 0.3s ease;
+}
+
+.btn-tema:hover {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 15px rgba(0, 245, 212, 0.35);
+  transform: rotate(15deg) scale(1.05);
+}
+
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: #1e293b;
+  color: white;
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 6px;
+}
+
+.nav-links a:hover {
+  background: #6366f1;
+}
+
+@media (max-width: 550px) {
+  .navbar {
+    flex-direction: column;
+    gap: 15px;
+  }
+} 
+
+.acciones-tabla {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* o flex-start si los quieres a la izquierda */
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.acciones-tabla > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.btn-dashboard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  background-color: #7c3aed;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-dashboard:hover {
+  background-color: #6d28d9;
+  transform: translateY(-1px);
+}

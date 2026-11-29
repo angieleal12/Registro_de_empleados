@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import './App.css';
+import { Link, Route, Routes } from 'react-router-dom';
 import ExportarExcel from './ExportarExcel';
 import CambiarTema from './CambiarTema';
+import Dashboard from './pages/Dashboard';
 
 const REGISTROS_POR_PAGINA = 5;
+
 
 function App() {
   const [nombre, setNombre] = useState("");
@@ -185,82 +188,98 @@ function App() {
 
   return (
     <div className="App">
-      <CambiarTema />
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <CambiarTema />
 
-      <div className="datos">
-        <label className="labelHead">Nombre: <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
-        <label className="labelHead">Edad: <input type="number" value={edad} onChange={(e) => setEdad(Number(e.target.value))} /></label>
-        <label className="labelHead">País: <input type="text" value={pais} onChange={(e) => setPais(e.target.value)} /></label>
-        <label className="labelHead">Cargo: <input type="text" value={cargo} onChange={(e) => setCargo(e.target.value)} /></label>
-        <label className="labelHead">Años de Experiencia: <input type="number" value={anios} onChange={(e) => setAnios(Number(e.target.value))} /></label>
+              <div className="datos">
+                <label className="labelHead">Nombre: <input type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} /></label>
+                <label className="labelHead">Edad: <input type="number" value={edad} onChange={(e) => setEdad(Number(e.target.value))} /></label>
+                <label className="labelHead">País: <input type="text" value={pais} onChange={(e) => setPais(e.target.value)} /></label>
+                <label className="labelHead">Cargo: <input type="text" value={cargo} onChange={(e) => setCargo(e.target.value)} /></label>
+                <label className="labelHead">Años de Experiencia: <input type="number" value={anios} onChange={(e) => setAnios(Number(e.target.value))} /></label>
 
-        <button onClick={gestionarDatos}>
-          {editar ? 'Actualizar' : 'Registrar'}
-        </button>
-        {editar && (
-          <button
-            type="button"
-            onClick={limpiarCampos}
-            style={{ backgroundColor: 'gray', marginLeft: '10px' }}
-          >
-            Cancelar
-          </button>
-        )}
-      </div>
+                <button onClick={gestionarDatos}>
+                  {editar ? 'Actualizar' : 'Registrar'}
+                </button>
+                {editar && (
+                  <button
+                    type="button"
+                    onClick={limpiarCampos}
+                    style={{ backgroundColor: 'gray', marginLeft: '10px' }}
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
 
-      <div className="tabla-container">
-        <ExportarExcel registros={registros} />
+              <div className="tabla-container">
+                <div className="acciones-tabla">
+                  <ExportarExcel registros={registros} />
+                  <Link to="/dashboard" className="btn-dashboard">
+                    📊 Ir al Dashboard
+                  </Link>
+                </div>
 
-        <table className="tabla-registros">
-          <thead>
-            <tr>
-              {encabezadoOrdenable('nombre', 'Nombre')}
-              {encabezadoOrdenable('edad', 'Edad')}
-              {encabezadoOrdenable('pais', 'País')}
-              {encabezadoOrdenable('cargo', 'Cargo')}
-              {encabezadoOrdenable('anios', 'Años Experiencia')}
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {registrosPagina.map((val) => (
-              <tr key={val.id}>
-                <td>{val.nombre}</td>
-                <td>{val.edad}</td>
-                <td>{val.pais}</td>
-                <td>{val.cargo}</td>
-                <td>{val.anios}</td>
-                <td>
-                  <button className="btn-editar" onClick={() => cargarDatosEdicion(val)}>Editar</button>
-                  <button className="btn-eliminar" onClick={() => eliminarRegistro(val.id)}>Eliminar</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                <table className="tabla-registros">
+                  <thead>
+                    <tr>
+                      {encabezadoOrdenable('nombre', 'Nombre')}
+                      {encabezadoOrdenable('edad', 'Edad')}
+                      {encabezadoOrdenable('pais', 'País')}
+                      {encabezadoOrdenable('cargo', 'Cargo')}
+                      {encabezadoOrdenable('anios', 'Años Experiencia')}
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {registrosPagina.map((val) => (
+                      <tr key={val.id}>
+                        <td>{val.nombre}</td>
+                        <td>{val.edad}</td>
+                        <td>{val.pais}</td>
+                        <td>{val.cargo}</td>
+                        <td>{val.anios}</td>
+                        <td>
+                          <button className="btn-editar" onClick={() => cargarDatosEdicion(val)}>Editar</button>
+                          <button className="btn-eliminar" onClick={() => eliminarRegistro(val.id)}>Eliminar</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
 
-        {totalPaginas > 1 && (
-          <div className="paginacion" aria-label="Paginación de trabajadores">
-            <button
-            className="cambiopagina"
-              type="button"
-              onClick={() => setPagina(paginaActual - 1)}
-              disabled={paginaActual === 1}
-            >
-              Anterior
-            </button>
-            <span className="enumeracion" aria-live="polite">Página {paginaActual} de {totalPaginas}</span>
-            <button
-            className="cambiopagina"
-              type="button"
-              onClick={() => setPagina(paginaActual + 1)}
-              disabled={paginaActual === totalPaginas}
-            >
-              Siguiente
-            </button>
-          </div>
-        )}
-      </div>
+                {totalPaginas > 1 && (
+                  <div className="paginacion" aria-label="Paginación de trabajadores">
+                    <button
+                      className="cambiopagina"
+                      type="button"
+                      onClick={() => setPagina(paginaActual - 1)}
+                      disabled={paginaActual === 1}
+                    >
+                      Anterior
+                    </button>
+                    <span className="enumeracion" aria-live="polite">Página {paginaActual} de {totalPaginas}</span>
+                    <button
+                      className="cambiopagina"
+                      type="button"
+                      onClick={() => setPagina(paginaActual + 1)}
+                      disabled={paginaActual === totalPaginas}
+                    >
+                      Siguiente
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          }
+        />
+
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Routes>
     </div>
   );
 }
